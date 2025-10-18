@@ -1,0 +1,1313 @@
+{
+  "info": {
+    "name": "Praana Backend API - TypeScript",
+    "description": "Complete API collection for Praana Wellness App (Optimized TypeScript Version)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "2.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{auth_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://apiprana.praana.ai/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Server Health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.data && response.data.user) {",
+                  "        pm.collectionVariables.set('user_id', response.data.user.id);",
+                  "    }",
+                  "    if (response.data && response.data.tokens) {",
+                  "        pm.collectionVariables.set('auth_token', response.data.tokens.accessToken);",
+                  "        console.log('✅ Registered & Auto-logged in! Token saved.');",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"testuser@praana.com\",\n  \"password\": \"TestPassword123\",\n  \"name\": \"Test User\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.data && response.data.tokens) {",
+                  "        pm.collectionVariables.set('auth_token', response.data.tokens.accessToken);",
+                  "        console.log('✅ Auth token saved');",
+                  "    }",
+                  "    if (response.data && response.data.user) {",
+                  "        pm.collectionVariables.set('user_id', response.data.user.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"testuser@praana.com\",\n  \"password\": \"TestPassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/profile",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/profile",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"TestPassword123\",\n  \"newPassword\": \"NewPassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/change-password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "change-password"]
+            }
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"testuser@praana.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/forgot-password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "forgot-password"]
+            }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"your_reset_token_here\",\n  \"password\": \"NewPassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/reset-password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "reset-password"]
+            }
+          }
+        },
+        {
+          "name": "Validate Reset Token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/validate-reset-token/your_token_here",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "validate-reset-token", "your_token_here"]
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"your_refresh_token_here\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/refresh",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "refresh"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Onboarding",
+      "item": [
+        {
+          "name": "Complete Onboarding Flow",
+          "item": [
+            {
+              "name": "1. Register User (Step 1)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "if (pm.response.code === 201) {",
+                      "    const response = pm.response.json();",
+                      "    if (response.data && response.data.tokens) {",
+                      "        pm.collectionVariables.set('auth_token', response.data.tokens.accessToken);",
+                      "        pm.collectionVariables.set('user_id', response.data.user.id);",
+                      "        console.log('✅ Step 1: Registration complete - Token saved');",
+                      "    }",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": { "type": "noauth" },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"onboarding@praana.com\",\n  \"password\": \"TestPassword123\",\n  \"name\": \"Onboarding User\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/register",
+                  "host": ["{{base_url}}"],
+                  "path": ["auth", "register"]
+                }
+              }
+            },
+            {
+              "name": "2. Submit Name",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"John Doe\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/2",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "2"]
+                }
+              }
+            },
+            {
+              "name": "3. Submit Age",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"age\": 25\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/3",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "3"]
+                }
+              }
+            },
+            {
+              "name": "4. Submit Gender",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"gender\": \"male\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/4",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "4"]
+                }
+              }
+            },
+            {
+              "name": "5. Submit Fitness Goal",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fitness_goal\": \"lose_weight\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/5",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "5"]
+                }
+              }
+            },
+            {
+              "name": "6. Submit Workout Frequency",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"workout_frequency\": \"3-4_times_week\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/6",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "6"]
+                }
+              }
+            },
+            {
+              "name": "7. Submit Other Goals",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"other_goals\": [\"drink_more_water\", \"improve_sleep\"]\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/7",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "7"]
+                }
+              }
+            },
+            {
+              "name": "8. Submit Height",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"height_feet\": 5,\n  \"height_inches\": 9\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/8",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "8"]
+                }
+              }
+            },
+            {
+              "name": "9. Submit Current Weight",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_weight\": 70,\n  \"weight_unit\": \"kg\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/9",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "9"]
+                }
+              }
+            },
+            {
+              "name": "10. Submit Goal Weight",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"goal_weight\": 65,\n  \"goal_weight_unit\": \"kg\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/10",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "10"]
+                }
+              }
+            },
+            {
+              "name": "11. Submit Goal Pace (Final Step)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "if (pm.response.code === 200) {",
+                      "    const response = pm.response.json();",
+                      "    if (response.data && response.data.onboarding_completed) {",
+                      "        console.log('🎉 Onboarding Complete! All 11 steps finished.');",
+                      "    }",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"goal_pace\": \"balanced_pace\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/11",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "11"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Progress",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/onboarding/progress",
+              "host": ["{{base_url}}"],
+              "path": ["onboarding", "progress"]
+            }
+          }
+        },
+        {
+          "name": "Submit Step 2 (Name)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/onboarding/step/2",
+              "host": ["{{base_url}}"],
+              "path": ["onboarding", "step", "2"]
+            }
+          }
+        },
+        {
+          "name": "Submit Step 3 (Age)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"age\": 25\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/onboarding/step/3",
+              "host": ["{{base_url}}"],
+              "path": ["onboarding", "step", "3"]
+            }
+          }
+        },
+        {
+          "name": "Submit Step 4 (Gender)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gender\": \"male\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/onboarding/step/4",
+              "host": ["{{base_url}}"],
+              "path": ["onboarding", "step", "4"]
+            }
+          }
+        },
+        {
+          "name": "Submit Step 5 (Fitness Goal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fitness_goal\": \"lose_weight\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/onboarding/step/5",
+              "host": ["{{base_url}}"],
+              "path": ["onboarding", "step", "5"]
+            }
+          }
+        },
+        {
+          "name": "Submit Step 6 (Workout Frequency)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workout_frequency\": \"3-4_times_week\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/onboarding/step/6",
+              "host": ["{{base_url}}"],
+              "path": ["onboarding", "step", "6"]
+            }
+          }
+        },
+        {
+          "name": "Submit Step 7 (Other Goals)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"other_goals\": [\"drink_more_water\", \"improve_sleep\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/onboarding/step/7",
+              "host": ["{{base_url}}"],
+              "path": ["onboarding", "step", "7"]
+            }
+          }
+        },
+        {
+          "name": "Submit Step 8 (Height)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"height_feet\": 5,\n  \"height_inches\": 9\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/onboarding/step/8",
+              "host": ["{{base_url}}"],
+              "path": ["onboarding", "step", "8"]
+            }
+          }
+        },
+        {
+          "name": "Submit Step 9 (Current Weight)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_weight\": 70,\n  \"weight_unit\": \"kg\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/onboarding/step/9",
+              "host": ["{{base_url}}"],
+              "path": ["onboarding", "step", "9"]
+            }
+          }
+        },
+        {
+          "name": "Submit Step 10 (Goal Weight)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"goal_weight\": 65,\n  \"goal_weight_unit\": \"kg\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/onboarding/step/10",
+              "host": ["{{base_url}}"],
+              "path": ["onboarding", "step", "10"]
+            }
+          }
+        },
+        {
+          "name": "Submit Step 11 (Goal Pace)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"goal_pace\": \"balanced_pace\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/onboarding/step/11",
+              "host": ["{{base_url}}"],
+              "path": ["onboarding", "step", "11"]
+            }
+          }
+        },
+        {
+          "name": "Get Onboarding Data",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/onboarding/data",
+              "host": ["{{base_url}}"],
+              "path": ["onboarding", "data"]
+            }
+          }
+        },
+        {
+          "name": "Reset Onboarding",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/onboarding/reset",
+              "host": ["{{base_url}}"],
+              "path": ["onboarding", "reset"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "BMI Calculator",
+      "item": [
+        {
+          "name": "Calculate BMI",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gender\": \"male\",\n  \"age\": 25,\n  \"heightCm\": 175,\n  \"weightKg\": 70\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/bmi/calculate",
+              "host": ["{{base_url}}"],
+              "path": ["bmi", "calculate"]
+            }
+          }
+        },
+        {
+          "name": "Get BMI History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/bmi/history?limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["bmi", "history"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Number of records to return"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Latest BMI",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/bmi/latest",
+              "host": ["{{base_url}}"],
+              "path": ["bmi", "latest"]
+            }
+          }
+        },
+        {
+          "name": "Get BMI Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/bmi/stats",
+              "host": ["{{base_url}}"],
+              "path": ["bmi", "stats"]
+            }
+          }
+        },
+        {
+          "name": "Get BMI Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/bmi/categories",
+              "host": ["{{base_url}}"],
+              "path": ["bmi", "categories"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Water Tracking",
+      "item": [
+        {
+          "name": "Set Water Goal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"daily_goal_glasses\": 8,\n  \"daily_goal_ml\": 2000,\n  \"glass_size_ml\": 250,\n  \"preferred_unit\": \"ml\",\n  \"show_glasses\": true,\n  \"reminders_enabled\": true,\n  \"reminder_interval_minutes\": 60,\n  \"reminder_start_time\": \"08:00:00\",\n  \"reminder_end_time\": \"22:00:00\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/water/goal",
+              "host": ["{{base_url}}"],
+              "path": ["water", "goal"]
+            }
+          }
+        },
+        {
+          "name": "Log Water Intake",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount_ml\": 250,\n  \"amount_glasses\": 1,\n  \"intake_date\": \"2025-10-15\",\n  \"intake_time\": \"{{$isoTimestamp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/water/log",
+              "host": ["{{base_url}}"],
+              "path": ["water", "log"]
+            }
+          }
+        },
+        {
+          "name": "Get Water Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/water/dashboard?date=2025-10-15",
+              "host": ["{{base_url}}"],
+              "path": ["water", "dashboard"],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2025-10-15",
+                  "description": "Date in YYYY-MM-DD format (optional, defaults to today)"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Daily Progress",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/water/progress?date=2025-10-15",
+              "host": ["{{base_url}}"],
+              "path": ["water", "progress"],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2025-10-15",
+                  "description": "Date in YYYY-MM-DD format"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Intake Logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/water/logs?date=2025-10-15",
+              "host": ["{{base_url}}"],
+              "path": ["water", "logs"],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2025-10-15",
+                  "description": "Date filter (optional)"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supplement Tracking",
+      "item": [
+        {
+          "name": "Create Supplement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplement_name\": \"Vitamin D3\",\n  \"dosage_amount\": 1000,\n  \"dosage_unit\": \"IU\",\n  \"supplement_type\": \"vitamin\",\n  \"reminder_time\": \"08:00:00\",\n  \"repeat_days\": [1, 2, 3, 4, 5],\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/supplements",
+              "host": ["{{base_url}}"],
+              "path": ["supplements"]
+            }
+          }
+        },
+        {
+          "name": "Get User Supplements",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/supplements?activeOnly=true",
+              "host": ["{{base_url}}"],
+              "path": ["supplements"],
+              "query": [
+                {
+                  "key": "activeOnly",
+                  "value": "true",
+                  "description": "Get only active supplements (default: true)"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Supplement",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dosage_amount\": 2000,\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/supplements/{{supplement_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["supplements", "{{supplement_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Supplement",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/supplements/{{supplement_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["supplements", "{{supplement_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Log Supplement Intake",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplement_id\": \"{{supplement_id}}\",\n  \"dosage_taken\": 1000,\n  \"intake_date\": \"2025-10-15\",\n  \"intake_time\": \"{{$isoTimestamp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/supplements/log",
+              "host": ["{{base_url}}"],
+              "path": ["supplements", "log"]
+            }
+          }
+        },
+        {
+          "name": "Get Today Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/supplements/summary?date=2025-10-15",
+              "host": ["{{base_url}}"],
+              "path": ["supplements", "summary"],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2025-10-15",
+                  "description": "Date (optional, defaults to today)"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/supplements/stats?days=30",
+              "host": ["{{base_url}}"],
+              "path": ["supplements", "stats"],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "30",
+                  "description": "Number of days to analyze (default: 30)"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reminders",
+      "item": [
+        {
+          "name": "Create Reminder",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"breakfast\",\n  \"reminder_time\": \"08:00:00\",\n  \"repeat_days\": [1, 2, 3, 4, 5],\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/reminders",
+              "host": ["{{base_url}}"],
+              "path": ["reminders"]
+            }
+          }
+        },
+        {
+          "name": "Get All Reminders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reminders",
+              "host": ["{{base_url}}"],
+              "path": ["reminders"]
+            }
+          }
+        },
+        {
+          "name": "Get Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reminders/dashboard",
+              "host": ["{{base_url}}"],
+              "path": ["reminders", "dashboard"]
+            }
+          }
+        },
+        {
+          "name": "Update Reminder",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reminder_time\": \"09:00:00\",\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/reminders/{{reminder_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["reminders", "{{reminder_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Reminder",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reminders/{{reminder_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["reminders", "{{reminder_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Mark as Completed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Completed on time\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/reminders/{{reminder_id}}/complete",
+              "host": ["{{base_url}}"],
+              "path": ["reminders", "{{reminder_id}}", "complete"]
+            }
+          }
+        },
+        {
+          "name": "Mark as Skipped",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Not hungry\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/reminders/{{reminder_id}}/skip",
+              "host": ["{{base_url}}"],
+              "path": ["reminders", "{{reminder_id}}", "skip"]
+            }
+          }
+        },
+        {
+          "name": "Get Reminder Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reminders/stats?days=7",
+              "host": ["{{base_url}}"],
+              "path": ["reminders", "stats"],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "7",
+                  "description": "Number of days to analyze (default: 7)"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Food Scanning",
+      "item": [
+        {
+          "name": "Scan Food (Coming Soon)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Food scanning feature is coming soon\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/food/scan",
+              "host": ["{{base_url}}"],
+              "path": ["food", "scan"]
+            }
+          }
+        },
+        {
+          "name": "Get Food Log",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/food/log",
+              "host": ["{{base_url}}"],
+              "path": ["food", "log"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
