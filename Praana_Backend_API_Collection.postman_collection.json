@@ -271,6 +271,90 @@
           }
         },
         {
+          "name": "Google Sign-In",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.data && response.data.tokens) {",
+                  "        pm.collectionVariables.set('auth_token', response.data.tokens.accessToken);",
+                  "        pm.collectionVariables.set('user_id', response.data.user.id);",
+                  "        console.log('✅ Google Sign-In successful! Token saved.');",
+                  "        if (response.data.next_step) {",
+                  "            console.log('📝 Next step: ' + response.data.next_step);",
+                  "        }",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"google_id_token_here\",\n  \"provider\": \"google\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/google-signin",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "google-signin"]
+            }
+          }
+        },
+        {
+          "name": "Apple Sign-In",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.data && response.data.tokens) {",
+                  "        pm.collectionVariables.set('auth_token', response.data.tokens.accessToken);",
+                  "        pm.collectionVariables.set('user_id', response.data.user.id);",
+                  "        console.log('✅ Apple Sign-In successful! Token saved.');",
+                  "        if (response.data.next_step) {",
+                  "            console.log('📝 Next step: ' + response.data.next_step);",
+                  "        }",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identityToken\": \"apple_identity_token_here\",\n  \"authorizationCode\": \"apple_authorization_code_here\",\n  \"provider\": \"apple\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/apple-signin",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "apple-signin"]
+            }
+          }
+        },
+        {
           "name": "Logout",
           "request": {
             "method": "POST",
@@ -508,6 +592,260 @@
                       "    const response = pm.response.json();",
                       "    if (response.data && response.data.onboarding_completed) {",
                       "        console.log('🎉 Onboarding Complete! All 10 steps finished.');",
+                      "    }",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"goal_pace\": \"balanced_pace\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/10",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "10"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Social Sign-In Onboarding Flow",
+          "item": [
+            {
+              "name": "1. Google/Apple Sign-In",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "if (pm.response.code === 200 || pm.response.code === 201) {",
+                      "    const response = pm.response.json();",
+                      "    if (response.data && response.data.tokens) {",
+                      "        pm.collectionVariables.set('auth_token', response.data.tokens.accessToken);",
+                      "        pm.collectionVariables.set('user_id', response.data.user.id);",
+                      "        console.log('✅ Social Sign-In complete - Token saved');",
+                      "        if (response.data.next_step === 'onboarding_step_2') {",
+                      "            console.log('📝 New user detected - Starting onboarding from Step 2');",
+                      "        } else {",
+                      "            console.log('📝 Existing user - Redirecting to dashboard');",
+                      "        }",
+                      "    }",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": { "type": "noauth" },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"idToken\": \"google_id_token_here\",\n  \"provider\": \"google\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/google-signin",
+                  "host": ["{{base_url}}"],
+                  "path": ["auth", "google-signin"]
+                }
+              }
+            },
+            {
+              "name": "2. Submit Age (Skip if existing user)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"age\": 25\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/2",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "2"]
+                }
+              }
+            },
+            {
+              "name": "3. Submit Gender (Skip if existing user)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"gender\": \"male\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/3",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "3"]
+                }
+              }
+            },
+            {
+              "name": "4. Submit Fitness Goal (Skip if existing user)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fitness_goal\": \"lose_weight\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/4",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "4"]
+                }
+              }
+            },
+            {
+              "name": "5. Submit Workout Frequency (Skip if existing user)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"workout_frequency\": \"3-4_times_week\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/5",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "5"]
+                }
+              }
+            },
+            {
+              "name": "6. Submit Other Goals (Skip if existing user)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"other_goals\": [\"drink_more_water\", \"improve_sleep\"]\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/6",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "6"]
+                }
+              }
+            },
+            {
+              "name": "7. Submit Height (Skip if existing user)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"height_feet\": 5,\n  \"height_inches\": 9\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/7",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "7"]
+                }
+              }
+            },
+            {
+              "name": "8. Submit Current Weight (Skip if existing user)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_weight\": 70,\n  \"weight_unit\": \"kg\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/8",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "8"]
+                }
+              }
+            },
+            {
+              "name": "9. Submit Goal Weight (Skip if existing user)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"goal_weight\": 65,\n  \"goal_weight_unit\": \"kg\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/onboarding/step/9",
+                  "host": ["{{base_url}}"],
+                  "path": ["onboarding", "step", "9"]
+                }
+              }
+            },
+            {
+              "name": "10. Submit Goal Pace - Final Step (Skip if existing user)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "if (pm.response.code === 200) {",
+                      "    const response = pm.response.json();",
+                      "    if (response.data && response.data.onboarding_completed) {",
+                      "        console.log('🎉 Social Sign-In Onboarding Complete! All 9 steps finished.');",
+                      "        console.log('🚀 User ready for dashboard!');",
                       "    }",
                       "}"
                     ]
