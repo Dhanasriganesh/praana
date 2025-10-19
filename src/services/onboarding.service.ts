@@ -19,14 +19,14 @@ class OnboardingService {
   /**
    * Submit onboarding step
    * @param userId - User ID
-   * @param step - Step number (1-11)
+   * @param step - Step number (1-10, since name is now collected during registration)
    * @param stepData - Step data
    * @returns Updated progress
    */
   async submitStep(userId: string, step: number, stepData: any): Promise<any> {
     // Validate step number
-    if (step < 1 || step > 11) {
-      throw new Error('Invalid step number. Must be between 1 and 11.');
+    if (step < 1 || step > 10) {
+      throw new Error('Invalid step number. Must be between 1 and 10.');
     }
 
     // Validate and process step data
@@ -39,7 +39,7 @@ class OnboardingService {
     const progress = await onboardingModel.getProgress(userId);
 
     // If this was the last step, update user profile with final data
-    if (step === 11) {
+    if (step === 10) {
       await this.finalizeOnboarding(userId, progress.data);
     }
 
@@ -54,44 +54,38 @@ class OnboardingService {
    */
   async validateStepData(step: number, stepData: any): Promise<any> {
     switch (step) {
-      case 1: // Email & Password (handled in auth service)
+      case 1: // Email, Password & Name (handled in auth service)
         throw new Error('Step 1 is handled by registration endpoint');
 
-      case 2: // Name
-        if (!stepData.name || typeof stepData.name !== 'string' || stepData.name.trim().length < 2) {
-          throw new Error('Name must be at least 2 characters long');
-        }
-        return { name: stepData.name.trim() };
-
-      case 3: // Age
+      case 2: // Age
         const age = parseInt(stepData.age);
         if (isNaN(age) || age < 13 || age > 120) {
           throw new Error('Age must be between 13 and 120');
         }
         return { age };
 
-      case 4: // Gender
+      case 3: // Gender
         const validGenders = ['male', 'female', 'other'];
         if (!validGenders.includes(stepData.gender)) {
           throw new Error('Gender must be male, female, or other');
         }
         return { gender: stepData.gender };
 
-      case 5: // Fitness Goal
+      case 4: // Fitness Goal
         const validGoals = ['build_muscle', 'lose_weight', 'boost_stamina', 'eat_healthier', 'wellness_focus'];
         if (!validGoals.includes(stepData.fitness_goal)) {
           throw new Error('Invalid fitness goal selected');
         }
         return { fitness_goal: stepData.fitness_goal };
 
-      case 6: // Workout Frequency
+      case 5: // Workout Frequency
         const validFrequencies = ['rarely', '1-2_times_week', '3-4_times_week', '5_plus_times_week'];
         if (!validFrequencies.includes(stepData.workout_frequency)) {
           throw new Error('Invalid workout frequency selected');
         }
         return { workout_frequency: stepData.workout_frequency };
 
-      case 7: // Other Goals
+      case 6: // Other Goals
         const validOtherGoals = ['drink_more_water', 'improve_sleep', 'be_more_consistent', 'reduce_stress'];
         if (!Array.isArray(stepData.other_goals)) {
           throw new Error('Other goals must be an array');
@@ -104,7 +98,7 @@ class OnboardingService {
         
         return { other_goals: stepData.other_goals };
 
-      case 8: // Height
+      case 7: // Height
         const heightFeet = parseInt(stepData.height_feet);
         const heightInches = parseInt(stepData.height_inches);
         
@@ -126,7 +120,7 @@ class OnboardingService {
           height_cm: heightCm
         };
 
-      case 9: // Current Weight
+      case 8: // Current Weight
         const currentWeight = parseFloat(stepData.current_weight);
         const weightUnit = stepData.weight_unit || 'kg';
         
@@ -146,7 +140,7 @@ class OnboardingService {
           current_weight_kg: Math.round(weightKg * 100) / 100
         };
 
-      case 10: // Goal Weight
+      case 9: // Goal Weight
         const goalWeight = parseFloat(stepData.goal_weight);
         const goalWeightUnit = stepData.goal_weight_unit || 'kg';
         
@@ -166,7 +160,7 @@ class OnboardingService {
           goal_weight_kg: Math.round(goalWeightKg * 100) / 100
         };
 
-      case 11: // Goal Pace
+      case 10: // Goal Pace
         const validPaces = ['slow_steady', 'balanced_pace', 'lets_go', 'not_sure'];
         if (!validPaces.includes(stepData.goal_pace)) {
           throw new Error('Invalid goal pace selected');
@@ -187,24 +181,23 @@ class OnboardingService {
   async finalizeOnboarding(userId: string, onboardingData: any): Promise<any> {
     // Calculate BMI
     let bmi: number | null = null;
-    if (onboardingData.step_8_data && onboardingData.step_9_data) {
-      const heightM = onboardingData.step_8_data.height_cm / 100;
-      const weightKg = onboardingData.step_9_data.current_weight_kg;
+    if (onboardingData.step_7_data && onboardingData.step_8_data) {
+      const heightM = onboardingData.step_7_data.height_cm / 100;
+      const weightKg = onboardingData.step_8_data.current_weight_kg;
       bmi = Math.round((weightKg / (heightM * heightM)) * 100) / 100;
     }
 
     // Prepare user profile updates
     const profileUpdates: any = {
-      name: onboardingData.step_2_data?.name,
-      age: onboardingData.step_3_data?.age,
-      gender: onboardingData.step_4_data?.gender,
-      height_feet: onboardingData.step_8_data?.height_feet,
-      height_inches: onboardingData.step_8_data?.height_inches,
-      height_cm: onboardingData.step_8_data?.height_cm,
-      current_weight_kg: onboardingData.step_9_data?.current_weight_kg,
-      current_weight_unit: onboardingData.step_9_data?.current_weight_unit,
-      goal_weight_kg: onboardingData.step_10_data?.goal_weight_kg,
-      goal_weight_unit: onboardingData.step_10_data?.goal_weight_unit,
+      age: onboardingData.step_2_data?.age,
+      gender: onboardingData.step_3_data?.gender,
+      height_feet: onboardingData.step_7_data?.height_feet,
+      height_inches: onboardingData.step_7_data?.height_inches,
+      height_cm: onboardingData.step_7_data?.height_cm,
+      current_weight_kg: onboardingData.step_8_data?.current_weight_kg,
+      current_weight_unit: onboardingData.step_8_data?.current_weight_unit,
+      goal_weight_kg: onboardingData.step_9_data?.goal_weight_kg,
+      goal_weight_unit: onboardingData.step_9_data?.goal_weight_unit,
       current_bmi: bmi,
       onboarding_completed: true,
       onboarding_completed_at: new Date().toISOString(),

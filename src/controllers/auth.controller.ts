@@ -33,7 +33,7 @@ class AuthController {
         createResponse(true, result.message, {
           user: result.user,
           tokens: result.tokens,
-          next_step: 'onboarding_step_2'
+          next_step: 'onboarding_step_2' // Now refers to Age step, not Name
         })
       );
     } catch (error) {
@@ -307,7 +307,7 @@ class AuthController {
       // Determine response status and next step
       const isNewUser = result.isNewUser;
       const statusCode = isNewUser ? 201 : 200;
-      const nextStep = isNewUser ? 'onboarding_step_2' : 'dashboard';
+      const nextStep = isNewUser ? 'onboarding_step_2' : 'dashboard'; // Step 2 is now Age, not Name
 
       res.status(statusCode).json(
         createResponse(true, result.message, {
@@ -361,7 +361,7 @@ class AuthController {
       // Determine response status and next step
       const isNewUser = result.isNewUser;
       const statusCode = isNewUser ? 201 : 200;
-      const nextStep = isNewUser ? 'onboarding_step_2' : 'dashboard';
+      const nextStep = isNewUser ? 'onboarding_step_2' : 'dashboard'; // Step 2 is now Age, not Name
 
       res.status(statusCode).json(
         createResponse(true, result.message, {
