@@ -330,28 +330,7 @@
               }
             },
             {
-              "name": "2. Submit Name",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"name\": \"John Doe\"\n}"
-                },
-                "url": {
-                  "raw": "{{base_url}}/onboarding/step/2",
-                  "host": ["{{base_url}}"],
-                  "path": ["onboarding", "step", "2"]
-                }
-              }
-            },
-            {
-              "name": "3. Submit Age",
+              "name": "2. Submit Age",
               "request": {
                 "method": "POST",
                 "header": [
@@ -365,14 +344,14 @@
                   "raw": "{\n  \"age\": 25\n}"
                 },
                 "url": {
-                  "raw": "{{base_url}}/onboarding/step/3",
+                  "raw": "{{base_url}}/onboarding/step/2",
                   "host": ["{{base_url}}"],
-                  "path": ["onboarding", "step", "3"]
+                  "path": ["onboarding", "step", "2"]
                 }
               }
             },
             {
-              "name": "4. Submit Gender",
+              "name": "3. Submit Gender",
               "request": {
                 "method": "POST",
                 "header": [
@@ -386,14 +365,14 @@
                   "raw": "{\n  \"gender\": \"male\"\n}"
                 },
                 "url": {
-                  "raw": "{{base_url}}/onboarding/step/4",
+                  "raw": "{{base_url}}/onboarding/step/3",
                   "host": ["{{base_url}}"],
-                  "path": ["onboarding", "step", "4"]
+                  "path": ["onboarding", "step", "3"]
                 }
               }
             },
             {
-              "name": "5. Submit Fitness Goal",
+              "name": "4. Submit Fitness Goal",
               "request": {
                 "method": "POST",
                 "header": [
@@ -407,14 +386,14 @@
                   "raw": "{\n  \"fitness_goal\": \"lose_weight\"\n}"
                 },
                 "url": {
-                  "raw": "{{base_url}}/onboarding/step/5",
+                  "raw": "{{base_url}}/onboarding/step/4",
                   "host": ["{{base_url}}"],
-                  "path": ["onboarding", "step", "5"]
+                  "path": ["onboarding", "step", "4"]
                 }
               }
             },
             {
-              "name": "6. Submit Workout Frequency",
+              "name": "5. Submit Workout Frequency",
               "request": {
                 "method": "POST",
                 "header": [
@@ -428,14 +407,14 @@
                   "raw": "{\n  \"workout_frequency\": \"3-4_times_week\"\n}"
                 },
                 "url": {
-                  "raw": "{{base_url}}/onboarding/step/6",
+                  "raw": "{{base_url}}/onboarding/step/5",
                   "host": ["{{base_url}}"],
-                  "path": ["onboarding", "step", "6"]
+                  "path": ["onboarding", "step", "5"]
                 }
               }
             },
             {
-              "name": "7. Submit Other Goals",
+              "name": "6. Submit Other Goals",
               "request": {
                 "method": "POST",
                 "header": [
@@ -449,14 +428,14 @@
                   "raw": "{\n  \"other_goals\": [\"drink_more_water\", \"improve_sleep\"]\n}"
                 },
                 "url": {
-                  "raw": "{{base_url}}/onboarding/step/7",
+                  "raw": "{{base_url}}/onboarding/step/6",
                   "host": ["{{base_url}}"],
-                  "path": ["onboarding", "step", "7"]
+                  "path": ["onboarding", "step", "6"]
                 }
               }
             },
             {
-              "name": "8. Submit Height",
+              "name": "7. Submit Height",
               "request": {
                 "method": "POST",
                 "header": [
@@ -470,14 +449,14 @@
                   "raw": "{\n  \"height_feet\": 5,\n  \"height_inches\": 9\n}"
                 },
                 "url": {
-                  "raw": "{{base_url}}/onboarding/step/8",
+                  "raw": "{{base_url}}/onboarding/step/7",
                   "host": ["{{base_url}}"],
-                  "path": ["onboarding", "step", "8"]
+                  "path": ["onboarding", "step", "7"]
                 }
               }
             },
             {
-              "name": "9. Submit Current Weight",
+              "name": "8. Submit Current Weight",
               "request": {
                 "method": "POST",
                 "header": [
@@ -491,14 +470,14 @@
                   "raw": "{\n  \"current_weight\": 70,\n  \"weight_unit\": \"kg\"\n}"
                 },
                 "url": {
-                  "raw": "{{base_url}}/onboarding/step/9",
+                  "raw": "{{base_url}}/onboarding/step/8",
                   "host": ["{{base_url}}"],
-                  "path": ["onboarding", "step", "9"]
+                  "path": ["onboarding", "step", "8"]
                 }
               }
             },
             {
-              "name": "10. Submit Goal Weight",
+              "name": "9. Submit Goal Weight",
               "request": {
                 "method": "POST",
                 "header": [
@@ -512,14 +491,14 @@
                   "raw": "{\n  \"goal_weight\": 65,\n  \"goal_weight_unit\": \"kg\"\n}"
                 },
                 "url": {
-                  "raw": "{{base_url}}/onboarding/step/10",
+                  "raw": "{{base_url}}/onboarding/step/9",
                   "host": ["{{base_url}}"],
-                  "path": ["onboarding", "step", "10"]
+                  "path": ["onboarding", "step", "9"]
                 }
               }
             },
             {
-              "name": "11. Submit Goal Pace (Final Step)",
+              "name": "10. Submit Goal Pace (Final Step)",
               "event": [
                 {
                   "listen": "test",
@@ -528,7 +507,7 @@
                       "if (pm.response.code === 200) {",
                       "    const response = pm.response.json();",
                       "    if (response.data && response.data.onboarding_completed) {",
-                      "        console.log('🎉 Onboarding Complete! All 11 steps finished.');",
+                      "        console.log('🎉 Onboarding Complete! All 10 steps finished.');",
                       "    }",
                       "}"
                     ]
@@ -548,9 +527,9 @@
                   "raw": "{\n  \"goal_pace\": \"balanced_pace\"\n}"
                 },
                 "url": {
-                  "raw": "{{base_url}}/onboarding/step/11",
+                  "raw": "{{base_url}}/onboarding/step/10",
                   "host": ["{{base_url}}"],
-                  "path": ["onboarding", "step", "11"]
+                  "path": ["onboarding", "step", "10"]
                 }
               }
             }
