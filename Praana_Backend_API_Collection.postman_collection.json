@@ -1378,10 +1378,10 @@
       ]
     },
     {
-      "name": "Food Scanning",
+      "name": "Food Logging",
       "item": [
         {
-          "name": "Scan Food (Coming Soon)",
+          "name": "Log Food - Text Input",
           "request": {
             "method": "POST",
             "header": [
@@ -1392,17 +1392,104 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"note\": \"Food scanning feature is coming soon\"\n}"
+              "raw": "{\n  \"method\": \"text\",\n  \"mealType\": \"breakfast\",\n  \"data\": {\n    \"foodName\": \"Banana\",\n    \"brand\": \"Organic\",\n    \"notes\": \"Medium sized banana\"\n  },\n  \"quantity\": 1,\n  \"servingSize\": 120\n}"
             },
             "url": {
-              "raw": "{{base_url}}/food/scan",
+              "raw": "{{base_url}}/food/log",
               "host": ["{{base_url}}"],
-              "path": ["food", "scan"]
+              "path": ["food", "log"]
             }
           }
         },
         {
-          "name": "Get Food Log",
+          "name": "Log Food - Barcode Scan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"barcode\",\n  \"mealType\": \"lunch\",\n  \"data\": {\n    \"barcode\": \"1234567890123\",\n    \"notes\": \"Scanned from packaging\"\n  },\n  \"quantity\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/food/log",
+              "host": ["{{base_url}}"],
+              "path": ["food", "log"]
+            }
+          }
+        },
+        {
+          "name": "Log Food - Camera Upload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"camera\",\n  \"mealType\": \"dinner\",\n  \"data\": {\n    \"imageUrl\": \"https://example.com/food-image.jpg\",\n    \"imageData\": \"base64_encoded_image_data\",\n    \"notes\": \"Photo of homemade pasta\"\n  },\n  \"quantity\": 1.5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/food/log",
+              "host": ["{{base_url}}"],
+              "path": ["food", "log"]
+            }
+          }
+        },
+        {
+          "name": "Log Food - Voice Input",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"voice\",\n  \"mealType\": \"snack\",\n  \"data\": {\n    \"transcript\": \"I ate an apple and a handful of almonds\",\n    \"notes\": \"Voice recorded snack\"\n  },\n  \"quantity\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/food/log",
+              "host": ["{{base_url}}"],
+              "path": ["food", "log"]
+            }
+          }
+        },
+        {
+          "name": "Search Food Items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/food/search?q=banana&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["food", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "banana",
+                  "description": "Search query"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Maximum number of results"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Food Log (Today)",
           "request": {
             "method": "GET",
             "header": [],
@@ -1410,6 +1497,129 @@
               "raw": "{{base_url}}/food/log",
               "host": ["{{base_url}}"],
               "path": ["food", "log"]
+            }
+          }
+        },
+        {
+          "name": "Get Food Log (Specific Date)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/food/log?date=2025-01-15",
+              "host": ["{{base_url}}"],
+              "path": ["food", "log"],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2025-01-15",
+                  "description": "Date in YYYY-MM-DD format"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Nutritional Dashboard (Today)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/food/dashboard",
+              "host": ["{{base_url}}"],
+              "path": ["food", "dashboard"]
+            }
+          }
+        },
+        {
+          "name": "Get Nutritional Dashboard (Specific Date)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/food/dashboard?date=2025-01-15",
+              "host": ["{{base_url}}"],
+              "path": ["food", "dashboard"],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2025-01-15",
+                  "description": "Date in YYYY-MM-DD format"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Popular Foods",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/food/popular?limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["food", "popular"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Maximum number of popular foods"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Food Log",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 2,\n  \"notes\": \"Updated quantity to 2 servings\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/food/log/{{log_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["food", "log", "{{log_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Food Log",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/food/log/{{log_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["food", "log", "{{log_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Legacy - Scan Food (Deprecated)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"This endpoint is deprecated. Use POST /food/log with method: camera\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/food/scan",
+              "host": ["{{base_url}}"],
+              "path": ["food", "scan"]
             }
           }
         }
