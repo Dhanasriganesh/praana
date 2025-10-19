@@ -272,6 +272,110 @@ class AuthController {
     }
   }
 
+  /**
+   * Google Sign-In
+   * POST /api/v1/auth/google-signin
+   */
+  async googleSignIn(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { idToken, provider } = req.body;
+
+      // Validate required fields
+      if (!idToken || !provider) {
+        res.status(400).json(
+          createResponse(false, 'ID token and provider are required', null)
+        );
+        return;
+      }
+
+      if (provider !== 'google') {
+        res.status(400).json(
+          createResponse(false, 'Invalid provider. Expected "google"', null)
+        );
+        return;
+      }
+
+      // Get request information for tracking
+      const requestInfo = {
+        ip: req.ip || req.socket.remoteAddress,
+        userAgent: req.get('User-Agent')
+      };
+
+      // Process Google sign-in
+      const result = await authService.socialSignIn({ idToken, provider }, requestInfo);
+
+      // Determine response status and next step
+      const isNewUser = result.isNewUser;
+      const statusCode = isNewUser ? 201 : 200;
+      const nextStep = isNewUser ? 'onboarding_step_2' : 'dashboard';
+
+      res.status(statusCode).json(
+        createResponse(true, result.message, {
+          user: result.user,
+          tokens: result.tokens,
+          next_step: nextStep,
+          is_new_user: isNewUser
+        })
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Apple Sign-In
+   * POST /api/v1/auth/apple-signin
+   */
+  async appleSignIn(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { identityToken, authorizationCode, provider } = req.body;
+
+      // Validate required fields
+      if (!identityToken || !authorizationCode || !provider) {
+        res.status(400).json(
+          createResponse(false, 'Identity token, authorization code, and provider are required', null)
+        );
+        return;
+      }
+
+      if (provider !== 'apple') {
+        res.status(400).json(
+          createResponse(false, 'Invalid provider. Expected "apple"', null)
+        );
+        return;
+      }
+
+      // Get request information for tracking
+      const requestInfo = {
+        ip: req.ip || req.socket.remoteAddress,
+        userAgent: req.get('User-Agent')
+      };
+
+      // Process Apple sign-in
+      const result = await authService.socialSignIn({ 
+        idToken: identityToken, 
+        authorizationCode,
+        provider 
+      }, requestInfo);
+
+      // Determine response status and next step
+      const isNewUser = result.isNewUser;
+      const statusCode = isNewUser ? 201 : 200;
+      const nextStep = isNewUser ? 'onboarding_step_2' : 'dashboard';
+
+      res.status(statusCode).json(
+        createResponse(true, result.message, {
+          user: result.user,
+          tokens: result.tokens,
+          next_step: nextStep,
+          is_new_user: isNewUser
+        })
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
 }
 
 export default new AuthController();

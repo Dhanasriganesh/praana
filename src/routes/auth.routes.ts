@@ -71,11 +71,37 @@ const resetPasswordValidation = [
     .withMessage('Password must contain at least one lowercase letter, one uppercase letter, and one number')
 ];
 
+// Social sign-in validation
+const socialSignInValidation = [
+  body('idToken')
+    .notEmpty()
+    .withMessage('ID token is required'),
+  body('provider')
+    .isIn(['google', 'apple'])
+    .withMessage('Provider must be either "google" or "apple"')
+];
+
+const appleSignInValidation = [
+  body('identityToken')
+    .notEmpty()
+    .withMessage('Identity token is required'),
+  body('authorizationCode')
+    .notEmpty()
+    .withMessage('Authorization code is required'),
+  body('provider')
+    .equals('apple')
+    .withMessage('Provider must be "apple"')
+];
+
 // Routes
 router.post('/register', registerValidation, validate, authController.register);
 router.post('/login', loginValidation, validate, authController.login);
 router.post('/refresh', authController.refreshToken);
 router.post('/logout', authenticate, authController.logout);
+
+// Social sign-in routes
+router.post('/google-signin', socialSignInValidation, validate, authController.googleSignIn);
+router.post('/apple-signin', appleSignInValidation, validate, authController.appleSignIn);
 
 // Password reset routes (no authentication required)
 router.post('/forgot-password', forgotPasswordValidation, validate, authController.forgotPassword);

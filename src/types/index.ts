@@ -9,10 +9,12 @@ import { Request } from 'express';
 export interface User {
   id: string;
   email: string;
-  password: string;
+  password?: string; // Optional for social sign-in users
   name: string;
   role: string;
   email_verified: boolean;
+  social_provider?: string;
+  social_id?: string;
   created_at: string;
   updated_at: string;
 }
@@ -40,6 +42,12 @@ export interface RegisterData {
 export interface LoginData {
   email: string;
   password: string;
+}
+
+export interface SocialSignInData {
+  idToken: string;
+  provider: 'google' | 'apple';
+  authorizationCode?: string; // For Apple Sign-In
 }
 
 export interface RequestInfo {

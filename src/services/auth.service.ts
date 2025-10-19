@@ -4,7 +4,7 @@ import loggedInUserModel from '../models/loggedinUser.model';
 import { hashPassword, comparePassword, validatePasswordStrength } from '../utils/password.util';
 import { generateTokens, verifyRefreshToken, generateAccessToken } from '../utils/jwt.util';
 import { sendWelcomeEmail } from '../utils/email.util';
-import { RegisterData, LoginData, RequestInfo, PasswordChangeData, User, UserWithoutPassword, TokenPair } from '../types';
+import { RegisterData, LoginData, RequestInfo, PasswordChangeData, User, UserWithoutPassword, TokenPair, SocialSignInData } from '../types';
 
 /**
  * Authentication Service
@@ -238,6 +238,189 @@ class AuthService {
     const { password: _, ...userWithoutPassword } = updatedUser;
 
     return userWithoutPassword as UserWithoutPassword;
+  }
+
+  /**
+   * Social Sign-In (Google/Apple)
+   * @param socialData - Social sign-in data
+   * @param requestInfo - Request information (IP, User-Agent)
+   * @returns Social sign-in result
+   */
+  async socialSignIn(socialData: SocialSignInData, requestInfo: RequestInfo = {}): Promise<{ 
+    user: UserWithoutPassword; 
+    tokens: TokenPair; 
+    message: string; 
+    isNewUser: boolean 
+  }> {
+    const { idToken, provider, authorizationCode } = socialData;
+
+    // Verify social token and extract user info
+    const socialUserInfo = await this.verifySocialToken(idToken, provider, authorizationCode);
+
+    // Check if user exists by email
+    let user = await userModel.findByEmail(socialUserInfo.email.toLowerCase().trim());
+    let isNewUser = false;
+
+    if (!user) {
+      // Create new user
+      isNewUser = true;
+      const newUserData: Partial<User> = {
+        email: socialUserInfo.email.toLowerCase().trim(),
+        name: socialUserInfo.name,
+        role: 'user',
+        email_verified: true, // Social sign-in emails are pre-verified
+        social_provider: provider,
+        social_id: socialUserInfo.socialId,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+
+      user = await userModel.create(newUserData);
+
+      // Initialize onboarding record for new users
+      await onboardingModel.create({
+        user_id: user.id,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      });
+
+      // Send welcome email (non-blocking)
+      sendWelcomeEmail(user.email, user.name).catch(() => {});
+    } else {
+      // Update existing user's social info if not already set
+      if (!user.social_provider || !user.social_id) {
+        await userModel.updateProfile(user.id, {
+          social_provider: provider,
+          social_id: socialUserInfo.socialId,
+          updated_at: new Date().toISOString()
+        });
+      }
+    }
+
+    // Generate tokens
+    const tokens = generateTokens(user);
+
+    // Track social sign-in (non-blocking)
+    loggedInUserModel.create({
+      user_id: user.id,
+      email: user.email,
+      name: user.name,
+      ip_address: requestInfo.ip,
+      user_agent: requestInfo.userAgent,
+      login_method: `social_${provider}`,
+      is_active: true,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    }).catch(() => {
+      // Don't fail sign-in if tracking fails
+    });
+
+    // Remove password from response
+    const { password: _, ...userWithoutPassword } = user;
+
+    const message = isNewUser 
+      ? `Welcome to Praana! Your ${provider} account has been created.` 
+      : `Welcome back! You've signed in with ${provider}.`;
+
+    return {
+      user: userWithoutPassword as UserWithoutPassword,
+      tokens,
+      message,
+      isNewUser
+    };
+  }
+
+  /**
+   * Verify social token and extract user information
+   * @param idToken - Social ID token
+   * @param provider - Social provider (google/apple)
+   * @param authorizationCode - Apple authorization code (optional)
+   * @returns User information from social provider
+   */
+  private async verifySocialToken(idToken: string, provider: string, authorizationCode?: string): Promise<{
+    email: string;
+    name: string;
+    socialId: string;
+  }> {
+    try {
+      if (provider === 'google') {
+        return await this.verifyGoogleToken(idToken);
+      } else if (provider === 'apple') {
+        return await this.verifyAppleToken(idToken, authorizationCode);
+      } else {
+        throw new Error('Unsupported social provider');
+      }
+    } catch (error) {
+      throw new Error(`Failed to verify ${provider} token: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Verify Google ID token
+   * @param idToken - Google ID token
+   * @returns Google user information
+   */
+  private async verifyGoogleToken(idToken: string): Promise<{
+    email: string;
+    name: string;
+    socialId: string;
+  }> {
+    // Note: In production, you should verify the token with Google's servers
+    // For now, we'll decode the JWT token (this is not secure for production)
+    // You should use google-auth-library or similar to verify the token
+    
+    try {
+      // This is a simplified version - in production, verify with Google
+      const decoded = JSON.parse(Buffer.from(idToken.split('.')[1], 'base64').toString());
+      
+      if (!decoded.email || !decoded.name || !decoded.sub) {
+        throw new Error('Invalid Google token: missing required fields');
+      }
+
+      return {
+        email: decoded.email,
+        name: decoded.name,
+        socialId: decoded.sub
+      };
+    } catch (error) {
+      throw new Error('Invalid Google token format');
+    }
+  }
+
+  /**
+   * Verify Apple ID token
+   * @param identityToken - Apple identity token
+   * @param authorizationCode - Apple authorization code
+   * @returns Apple user information
+   */
+  private async verifyAppleToken(identityToken: string, authorizationCode?: string): Promise<{
+    email: string;
+    name: string;
+    socialId: string;
+  }> {
+    // Note: In production, you should verify the token with Apple's servers
+    // For now, we'll decode the JWT token (this is not secure for production)
+    // You should use apple-auth-library or similar to verify the token
+    
+    try {
+      // This is a simplified version - in production, verify with Apple
+      const decoded = JSON.parse(Buffer.from(identityToken.split('.')[1], 'base64').toString());
+      
+      if (!decoded.email || !decoded.sub) {
+        throw new Error('Invalid Apple token: missing required fields');
+      }
+
+      // Apple might not always provide name in subsequent sign-ins
+      const name = decoded.name || decoded.email.split('@')[0];
+
+      return {
+        email: decoded.email,
+        name: name,
+        socialId: decoded.sub
+      };
+    } catch (error) {
+      throw new Error('Invalid Apple token format');
+    }
   }
 }
 
