@@ -25,6 +25,10 @@ const logFoodValidation = [
   body('data')
     .notEmpty()
     .withMessage('Data is required'),
+  body('data.foodName')
+    .if(body('method').equals('text'))
+    .notEmpty()
+    .withMessage('Food name is required for text input'),
   body('quantity')
     .optional()
     .isFloat({ min: 0.1 })

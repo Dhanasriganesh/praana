@@ -259,7 +259,7 @@ class FoodLoggingService {
   // Private helper methods for different input methods
 
   private async processTextInput(data: any): Promise<FoodItem | null> {
-    const { foodName, brand } = data;
+    const { foodName } = data;
     
     if (!foodName) {
       throw new Error('Food name is required for text input');

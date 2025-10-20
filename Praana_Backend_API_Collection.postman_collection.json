@@ -1381,7 +1381,7 @@
       "name": "Food Logging",
       "item": [
         {
-          "name": "Log Food - Text Input",
+          "name": "Log Food - Text Input (Simple)",
           "request": {
             "method": "POST",
             "header": [
@@ -1392,7 +1392,28 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"method\": \"text\",\n  \"mealType\": \"breakfast\",\n  \"data\": {\n    \"foodName\": \"Banana\",\n    \"brand\": \"Organic\",\n    \"notes\": \"Medium sized banana\"\n  },\n  \"quantity\": 1,\n  \"servingSize\": 120\n}"
+              "raw": "{\n  \"method\": \"text\",\n  \"mealType\": \"breakfast\",\n  \"data\": {\n    \"foodName\": \"Banana\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/food/log",
+              "host": ["{{base_url}}"],
+              "path": ["food", "log"]
+            }
+          }
+        },
+        {
+          "name": "Log Food - Text Input (With Optional Fields)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"text\",\n  \"mealType\": \"breakfast\",\n  \"data\": {\n    \"foodName\": \"Oatmeal\",\n    \"brand\": \"Quaker\",\n    \"notes\": \"With honey and berries\"\n  },\n  \"quantity\": 1.5,\n  \"servingSize\": 150\n}"
             },
             "url": {
               "raw": "{{base_url}}/food/log",
